@@ -16,6 +16,7 @@ import {
   ListPrivateSharedFoldersResponse,
   ListShareLinksResponse,
   ListSharedItemsResponse,
+  PublicSharedFileDownloadAccess,
   PublicSharedItemInfo,
   RemoveUserRolePayload,
   Role,
@@ -433,6 +434,52 @@ export class Share {
       },
       this.headers(),
     );
+  }
+
+  /**
+   * Get a per-file network token and key to download one file of a public sharing.
+   * @param {string} sharingId - id of the public sharing.
+   * @param {string} fileUuid - uuid of the file inside the shared folder.
+   * @param {string} code - The link code of the public sharing.
+   * @param {string} [accessToken] - Access token returned by getSharingMeta, sent as x-share-access-token.
+   */
+  public getPublicSharedFileDownloadAccess(
+    sharingId: string,
+    fileUuid: string,
+    code: string,
+    accessToken?: string,
+  ): Promise<PublicSharedFileDownloadAccess> {
+    return this.client.get(
+      `sharings/public/${sharingId}/files/${fileUuid}/download-access`,
+      this.shareAccessHeaders(code, accessToken),
+    );
+  }
+
+  /**
+   * Get a per-file network token and key to download the thumbnail of one file of a public sharing.
+   * @param {string} sharingId - id of the public sharing.
+   * @param {string} fileUuid - uuid of the file inside the shared folder.
+   * @param {string} code - The link code of the public sharing.
+   * @param {string} [accessToken] - Access token returned by getSharingMeta, sent as x-share-access-token.
+   */
+  public getPublicSharedThumbnailDownloadAccess(
+    sharingId: string,
+    fileUuid: string,
+    code: string,
+    accessToken?: string,
+  ): Promise<PublicSharedFileDownloadAccess> {
+    return this.client.get(
+      `sharings/public/${sharingId}/files/${fileUuid}/thumbnail-download-access`,
+      this.shareAccessHeaders(code, accessToken),
+    );
+  }
+
+  private shareAccessHeaders(code: string, accessToken?: string) {
+    return {
+      ...this.headers(),
+      'x-share-code': code,
+      ...(accessToken && { 'x-share-access-token': accessToken }),
+    };
   }
 
   /**
