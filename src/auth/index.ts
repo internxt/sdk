@@ -121,6 +121,7 @@ export class Auth {
         referral: registerDetails.referral,
         referrer: registerDetails.referrer,
         invitationId: registerDetails.invitationId,
+        token: registerDetails.token,
       },
       this.basicHeaders(),
     );
@@ -147,6 +148,7 @@ export class Auth {
         referral: registerDetails.referral,
         referrer: registerDetails.referrer,
         invitationId: registerDetails.invitationId,
+        token: registerDetails.token,
       },
       this.basicHeaders(),
     );
