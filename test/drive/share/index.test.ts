@@ -478,6 +478,48 @@ describe('# share service tests', () => {
     });
   });
 
+  describe('public shared file download access', () => {
+    const sharingId = 'sharing-id';
+    const fileUuid = 'file-uuid';
+    const access = { bucket: 'bucket', fileId: 'file-id', encryptionKey: 'ab12', token: 'bridge-token' };
+
+    test.each([
+      ['getPublicSharedFileDownloadAccess', 'download-access'],
+      ['getPublicSharedThumbnailDownloadAccess', 'thumbnail-download-access'],
+    ] as const)(
+      'When %s is called with an access token, then code and token headers are sent',
+      async (method, path) => {
+        const callStub = vi.spyOn(HttpClient.prototype, 'get').mockResolvedValue(access);
+        const { client, headers } = clientAndHeadersWithToken();
+
+        const body = await client[method](sharingId, fileUuid, 'the-code', 'access-token');
+
+        expect(callStub).toHaveBeenCalledWith(`sharings/public/${sharingId}/files/${fileUuid}/${path}`, {
+          ...headers,
+          'x-share-code': 'the-code',
+          'x-share-access-token': 'access-token',
+        });
+        expect(body).toStrictEqual(access);
+      },
+    );
+
+    test.each([
+      ['getPublicSharedFileDownloadAccess', 'download-access'],
+      ['getPublicSharedThumbnailDownloadAccess', 'thumbnail-download-access'],
+    ] as const)('When %s is called without access token, then only the code header is sent', async (method, path) => {
+      const callStub = vi.spyOn(HttpClient.prototype, 'get').mockResolvedValue(access);
+      const { client, headers } = clientAndHeadersWithToken();
+
+      await client[method](sharingId, fileUuid, 'the-code');
+
+      expect(callStub).toHaveBeenCalledWith(`sharings/public/${sharingId}/files/${fileUuid}/${path}`, {
+        ...headers,
+        'x-share-code': 'the-code',
+      });
+      expect(callStub.mock.calls[0][1]).not.toHaveProperty('x-share-access-token');
+    });
+  });
+
   function clientAndHeadersWithToken(
     apiUrl = '',
     clientName = 'c-name',

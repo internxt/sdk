@@ -167,6 +167,13 @@ export type ListSharedItemsResponse = {
   role: string;
 };
 
+export interface PublicSharedFileDownloadAccess {
+  bucket: string;
+  fileId: string;
+  encryptionKey: string;
+  token: string;
+}
+
 export type ListAllSharedFoldersResponse = {
   credentials: { networkPass: string; networkUser: string };
   files: SharedFiles[];
