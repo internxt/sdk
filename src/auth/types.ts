@@ -48,6 +48,7 @@ export interface CompleteAccountSetupPayload extends Omit<RegisterDetails, 'emai
 
 export interface RegisterPreCreatedUser extends RegisterDetails {
   invitationId: string;
+  token?: string;
 }
 export interface RegisterPreCreatedUserResponse {
   token: Token;

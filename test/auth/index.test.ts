@@ -182,12 +182,17 @@ describe('# auth service tests', () => {
       registerDetails.captcha = '11';
 
       const mockInvitatioId = 'invitationId';
+      const invitationEmailToken = 'invitation-email-token';
 
       const postCall = vi.spyOn(HttpClient.prototype, 'post').mockResolvedValue({});
       const { client, headers } = clientAndHeaders();
 
       // Act
-      await client.registerPreCreatedUser({ ...registerDetails, invitationId: mockInvitatioId });
+      await client.registerPreCreatedUser({
+        ...registerDetails,
+        invitationId: mockInvitatioId,
+        token: invitationEmailToken,
+      });
 
       // Assert
       expect(postCall).toHaveBeenCalledWith(
@@ -213,6 +218,7 @@ describe('# auth service tests', () => {
           referrer: registerDetails.referrer,
           captcha: registerDetails.captcha,
           invitationId: mockInvitatioId,
+          token: invitationEmailToken,
         },
         headers,
       );
@@ -253,12 +259,17 @@ describe('# auth service tests', () => {
       registerDetails.captcha = '11';
 
       const mockInvitatioId = 'invitationId';
+      const invitationEmailToken = 'invitation-email-token';
 
       const postCall = vi.spyOn(HttpClient.prototype, 'post').mockResolvedValue({});
       const { client, headers } = clientAndHeaders();
 
       // Act
-      await client.registerPreCreatedUserWithoutKeys({ ...registerDetails, invitationId: mockInvitatioId });
+      await client.registerPreCreatedUserWithoutKeys({
+        ...registerDetails,
+        invitationId: mockInvitatioId,
+        token: invitationEmailToken,
+      });
 
       // Assert
       expect(postCall).toHaveBeenCalledWith(
@@ -274,6 +285,7 @@ describe('# auth service tests', () => {
           referrer: registerDetails.referrer,
           captcha: registerDetails.captcha,
           invitationId: mockInvitatioId,
+          token: invitationEmailToken,
         },
         headers,
       );
