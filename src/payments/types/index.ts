@@ -71,6 +71,8 @@ export type Price = {
   decimalAmount: number;
   type: UserType;
   product: string;
+  tierId?: string | null;
+  planName?: string | null;
 };
 
 export type Taxes = {

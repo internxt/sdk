@@ -165,7 +165,7 @@ export interface InvoicePayload {
 
 export type UserSubscription =
   | { type: 'free' }
-  | { type: 'lifetime'; productId?: string }
+  | { type: 'lifetime'; productId?: string; tierId?: string | null }
   | {
       type: 'subscription';
       subscriptionId: string;
@@ -176,6 +176,7 @@ export type UserSubscription =
       nextPayment: number;
       priceId: string;
       productId?: string;
+      tierId?: string | null;
       userType?: UserType;
       plan?: StoragePlan;
     };
@@ -188,6 +189,8 @@ export interface DisplayPrice {
   amount: number;
   currency: string;
   userType: UserType;
+  tierId?: string | null;
+  planName?: string | null;
 }
 
 export interface CreateCheckoutSessionPayload {
