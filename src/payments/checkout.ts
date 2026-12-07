@@ -1,16 +1,19 @@
-import { CreatedSubscriptionData } from '../drive/payments/types/types';
+import { CreatedSubscriptionData, UserType } from '../drive/payments/types/types';
 import { ApiSecurity, ApiUrl, AppDetails } from '../shared';
 import { basicHeaders, headersWithToken } from '../shared/headers';
 import { HttpClient } from '../shared/http/client';
 import {
+  AvailableProduct,
   CreateCustomerPayload,
   CreateCustomerWithoutAccountPayload,
   CreatedCustomer,
   CreatePaymentIntentPayload,
   CreateSubscriptionPayload,
   GetPriceByIdPayload,
+  GetProductPricesPayload,
   PaymentIntent,
   PriceWithTax,
+  ProductPrice,
 } from './types';
 
 export class Checkout {
@@ -198,6 +201,29 @@ export class Checkout {
     if (postalCode !== undefined) query.set('postalCode', postalCode);
     if (country !== undefined) query.set('country', country);
     return this.client.get<PriceWithTax>(`/checkout/price-by-id?${query.toString()}`, this.headers());
+  }
+
+  /**
+   * @description Fetch the plans available for purchase. It does not need the user to be signed in
+   * @param userType - Only return the plans of this user type (optional)
+   * @returns The id and name of each plan
+   */
+  public getAvailableProducts(userType?: UserType): Promise<AvailableProduct[]> {
+    const query = new URLSearchParams();
+    if (userType !== undefined) query.set('type', userType);
+    return this.client.get<AvailableProduct[]>(`/products/available?${query.toString()}`, this.headers());
+  }
+
+  /**
+   * @description Fetch every price of a plan, one per billing term. It does not need the user to be signed in
+   * @param productId - The ID of the plan
+   * @param currency - The currency of the amounts, in lower case (optional). Prices not offered in it come in their base currency
+   * @returns The prices of the plan, each with the currency its amount is in
+   */
+  public getProductPrices({ productId, currency }: GetProductPricesPayload): Promise<ProductPrice[]> {
+    const query = new URLSearchParams();
+    if (currency !== undefined) query.set('currency', currency);
+    return this.client.get<ProductPrice[]>(`/products/${productId}/prices?${query.toString()}`, this.headers());
   }
 
   /**
