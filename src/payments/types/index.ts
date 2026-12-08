@@ -82,9 +82,15 @@ export type Taxes = {
   decimalAmountWithTax: number;
 };
 
+export interface GetAvailableProductsPayload {
+  userType?: UserType;
+  currency?: string;
+}
+
 export interface AvailableProduct {
   id: string;
   name: string;
+  prices: ProductPrice[];
 }
 
 export interface GetProductPricesPayload {

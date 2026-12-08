@@ -1,4 +1,4 @@
-import { CreatedSubscriptionData, UserType } from '../drive/payments/types/types';
+import { CreatedSubscriptionData } from '../drive/payments/types/types';
 import { ApiSecurity, ApiUrl, AppDetails } from '../shared';
 import { basicHeaders, headersWithToken } from '../shared/headers';
 import { HttpClient } from '../shared/http/client';
@@ -9,6 +9,7 @@ import {
   CreatedCustomer,
   CreatePaymentIntentPayload,
   CreateSubscriptionPayload,
+  GetAvailableProductsPayload,
   GetPriceByIdPayload,
   GetProductPricesPayload,
   PaymentIntent,
@@ -204,13 +205,15 @@ export class Checkout {
   }
 
   /**
-   * @description Fetch the plans available for purchase. It does not need the user to be signed in
+   * @description Fetch the plans available for purchase with their prices. It does not need the user to be signed in
    * @param userType - Only return the plans of this user type (optional)
-   * @returns The id and name of each plan
+   * @param currency - The currency of the amounts, in lower case (optional). Prices not offered in it come in their base currency
+   * @returns The id, name and prices of each plan. Plans without prices are not returned
    */
-  public getAvailableProducts(userType?: UserType): Promise<AvailableProduct[]> {
+  public getAvailableProducts({ userType, currency }: GetAvailableProductsPayload = {}): Promise<AvailableProduct[]> {
     const query = new URLSearchParams();
     if (userType !== undefined) query.set('type', userType);
+    if (currency !== undefined) query.set('currency', currency);
     return this.client.get<AvailableProduct[]>(`/products/available?${query.toString()}`, this.headers());
   }
 

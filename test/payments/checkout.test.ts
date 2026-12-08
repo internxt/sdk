@@ -179,10 +179,24 @@ describe('Checkout service tests', () => {
   });
 
   describe('Get the available products', () => {
-    it('When the available products are requested, then they are fetched without the user token', async () => {
+    it('When the available products are requested, then they come with prices without the user token', async () => {
       const products = [
-        { id: 'prod_essential', name: 'Essential' },
-        { id: 'prod_premium', name: 'Premium' },
+        {
+          id: 'prod_essential',
+          name: 'Essential',
+          prices: [
+            {
+              id: 'price_essential_monthly',
+              productId: 'prod_essential',
+              type: 'recurring',
+              interval: 'month',
+              intervalCount: 1,
+              commitmentPlan: true,
+              amount: 9.99,
+              currency: 'eur',
+            },
+          ],
+        },
       ];
       const callStub = vi.spyOn(HttpClient.prototype, 'get').mockResolvedValue(products);
       const { client, headers } = clientAndHeadersWithToken({});
@@ -193,13 +207,13 @@ describe('Checkout service tests', () => {
       expect(availableProducts).toStrictEqual(products);
     });
 
-    it('When the products of a user type are requested, then the type is sent', async () => {
+    it('When products of a user type are requested in a currency, then the type and currency are sent', async () => {
       const callStub = vi.spyOn(HttpClient.prototype, 'get').mockResolvedValue([]);
       const { client, headers } = clientAndHeadersWithToken({});
 
-      await client.getAvailableProducts(UserType.Business);
+      await client.getAvailableProducts({ userType: UserType.Individual, currency: 'brl' });
 
-      expect(callStub).toHaveBeenCalledWith('/products/available?type=business', headers);
+      expect(callStub).toHaveBeenCalledWith('/products/available?type=individual&currency=brl', headers);
     });
   });
 
