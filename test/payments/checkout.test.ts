@@ -229,6 +229,8 @@ describe('Checkout service tests', () => {
           commitmentPlan: true,
           amount: 21.99,
           currency: 'usd',
+          tax: 0,
+          amountWithTax: 21.99,
         },
       ];
       const callStub = vi.spyOn(HttpClient.prototype, 'get').mockResolvedValue(prices);
@@ -247,6 +249,23 @@ describe('Checkout service tests', () => {
       await client.getProductPrices({ productId: 'prod_premium' });
 
       expect(callStub).toHaveBeenCalledWith('/products/prod_premium/prices?', headers);
+    });
+
+    it('When a country and a promo code are given, then the prices are fetched with its taxes and discount', async () => {
+      const callStub = vi.spyOn(HttpClient.prototype, 'get').mockResolvedValue([]);
+      const { client, headers } = clientAndHeadersWithToken({});
+
+      await client.getProductPrices({
+        productId: 'prod_premium',
+        currency: 'eur',
+        country: 'ES',
+        promoCodeName: 'SUMMER20',
+      });
+
+      expect(callStub).toHaveBeenCalledWith(
+        '/products/prod_premium/prices?currency=eur&country=ES&promoCodeName=SUMMER20',
+        headers,
+      );
     });
   });
 });
