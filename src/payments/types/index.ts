@@ -96,6 +96,8 @@ export interface AvailableProduct {
 export interface GetProductPricesPayload {
   productId: string;
   currency?: string;
+  country?: string;
+  promoCodeName?: string;
 }
 
 export interface ProductPrice {
@@ -111,6 +113,11 @@ export interface ProductPrice {
   currency: string;
   minimumSeats?: number;
   maximumSeats?: number;
+}
+
+export interface ProductPriceWithTaxes extends ProductPrice {
+  tax: number;
+  amountWithTax?: number;
 }
 
 export type PriceWithTax = {

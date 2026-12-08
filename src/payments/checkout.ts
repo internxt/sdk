@@ -14,7 +14,7 @@ import {
   GetProductPricesPayload,
   PaymentIntent,
   PriceWithTax,
-  ProductPrice,
+  ProductPriceWithTaxes,
 } from './types';
 
 export class Checkout {
@@ -218,15 +218,27 @@ export class Checkout {
   }
 
   /**
-   * @description Fetch every price of a plan, one per billing term. It does not need the user to be signed in
+   * @description Fetch every price of a plan, one per billing term, with the final amount to pay. It does not need the user to be signed in
    * @param productId - The ID of the plan
    * @param currency - The currency of the amounts, in lower case (optional). Prices not offered in it come in their base currency
-   * @returns The prices of the plan, each with the currency its amount is in
+   * @param country - The two-letter country of the buyer, used to add its taxes (optional)
+   * @param promoCodeName - A promo code to discount from every price (optional)
+   * @returns The prices of the plan, each with its tax and its final amount with the discount and taxes applied
    */
-  public getProductPrices({ productId, currency }: GetProductPricesPayload): Promise<ProductPrice[]> {
+  public getProductPrices({
+    productId,
+    currency,
+    country,
+    promoCodeName,
+  }: GetProductPricesPayload): Promise<ProductPriceWithTaxes[]> {
     const query = new URLSearchParams();
     if (currency !== undefined) query.set('currency', currency);
-    return this.client.get<ProductPrice[]>(`/products/${productId}/prices?${query.toString()}`, this.headers());
+    if (country !== undefined) query.set('country', country);
+    if (promoCodeName !== undefined) query.set('promoCodeName', promoCodeName);
+    return this.client.get<ProductPriceWithTaxes[]>(
+      `/products/${productId}/prices?${query.toString()}`,
+      this.headers(),
+    );
   }
 
   /**
