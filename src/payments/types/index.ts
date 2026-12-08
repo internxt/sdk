@@ -106,7 +106,7 @@ export interface ProductPrice {
   planName?: string;
   type: 'recurring' | 'one_time';
   bytes?: number;
-  interval?: 'day' | 'week' | 'month' | 'year';
+  interval: 'month' | 'year' | 'lifetime';
   intervalCount?: number;
   commitmentPlan: boolean;
   amount?: number;
