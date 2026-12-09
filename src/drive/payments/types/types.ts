@@ -38,6 +38,8 @@ export interface ProductPriceRecurringData {
 export enum RenewalPeriod {
   Monthly = 'monthly',
   Annually = 'annually',
+  Biennially = 'biennially',
+  Triennially = 'triennially',
   Lifetime = 'lifetime',
 }
 
@@ -173,6 +175,7 @@ export type UserSubscription =
       currency: string;
       amountAfterCoupon?: number;
       interval: 'year' | 'month';
+      intervalCount?: number;
       nextPayment: number;
       priceId: string;
       productId?: string;
