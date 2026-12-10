@@ -82,6 +82,44 @@ export type Taxes = {
   decimalAmountWithTax: number;
 };
 
+export interface GetAvailableProductsPayload {
+  userType?: UserType;
+  currency?: string;
+}
+
+export interface AvailableProduct {
+  id: string;
+  name: string;
+  prices: ProductPrice[];
+}
+
+export interface GetProductPricesPayload {
+  productId: string;
+  currency?: string;
+  country?: string;
+  promoCodeName?: string;
+}
+
+export interface ProductPrice {
+  id: string;
+  productId: string;
+  planName?: string;
+  type: 'recurring' | 'one_time';
+  bytes?: number;
+  interval: 'month' | 'year' | 'lifetime';
+  intervalCount?: number;
+  commitmentPlan: boolean;
+  amount?: number;
+  currency: string;
+  minimumSeats?: number;
+  maximumSeats?: number;
+}
+
+export interface ProductPriceWithTaxes extends ProductPrice {
+  tax: number;
+  amountWithTax?: number;
+}
+
 export type PriceWithTax = {
   price: Price;
   taxes: Taxes;

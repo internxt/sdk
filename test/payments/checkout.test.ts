@@ -3,6 +3,7 @@ import { HttpClient } from '../../src/shared/http/client';
 import { Checkout } from '../../src/payments';
 import { ApiSecurity, AppDetails } from '../../src/shared';
 import { basicHeaders, headersWithToken } from '../../src/shared/headers';
+import { UserType } from '../../src/drive/payments/types/types';
 import {
   CreateCustomerPayload,
   CreateCustomerWithoutAccountPayload,
@@ -172,6 +173,97 @@ describe('Checkout service tests', () => {
       expect(callStub).toHaveBeenCalledWith(
         '/checkout/subscription',
         { ...subscriptionPayload, gclid: 'gclid-123' },
+        headers,
+      );
+    });
+  });
+
+  describe('Get the available products', () => {
+    it('When the available products are requested, then they come with prices without the user token', async () => {
+      const products = [
+        {
+          id: 'prod_essential',
+          name: 'Essential',
+          prices: [
+            {
+              id: 'price_essential_monthly',
+              productId: 'prod_essential',
+              type: 'recurring',
+              interval: 'month',
+              intervalCount: 1,
+              commitmentPlan: true,
+              amount: 9.99,
+              currency: 'eur',
+            },
+          ],
+        },
+      ];
+      const callStub = vi.spyOn(HttpClient.prototype, 'get').mockResolvedValue(products);
+      const { client, headers } = clientAndHeadersWithToken({});
+
+      const availableProducts = await client.getAvailableProducts();
+
+      expect(callStub).toHaveBeenCalledWith('/products/available?', headers);
+      expect(availableProducts).toStrictEqual(products);
+    });
+
+    it('When products of a user type are requested in a currency, then the type and currency are sent', async () => {
+      const callStub = vi.spyOn(HttpClient.prototype, 'get').mockResolvedValue([]);
+      const { client, headers } = clientAndHeadersWithToken({});
+
+      await client.getAvailableProducts({ userType: UserType.Individual, currency: 'brl' });
+
+      expect(callStub).toHaveBeenCalledWith('/products/available?type=individual&currency=brl', headers);
+    });
+  });
+
+  describe('Get the prices of a product', () => {
+    it('When the prices of a product are requested in a currency, then they are fetched in that currency', async () => {
+      const prices = [
+        {
+          id: 'price_premium_monthly',
+          productId: 'prod_premium',
+          type: 'recurring',
+          interval: 'month',
+          intervalCount: 1,
+          commitmentPlan: true,
+          amount: 21.99,
+          currency: 'usd',
+          tax: 0,
+          amountWithTax: 21.99,
+        },
+      ];
+      const callStub = vi.spyOn(HttpClient.prototype, 'get').mockResolvedValue(prices);
+      const { client, headers } = clientAndHeadersWithToken({});
+
+      const productPrices = await client.getProductPrices({ productId: 'prod_premium', currency: 'usd' });
+
+      expect(callStub).toHaveBeenCalledWith('/products/prod_premium/prices?currency=usd', headers);
+      expect(productPrices).toStrictEqual(prices);
+    });
+
+    it('When no currency is given, then the prices are fetched in the default currency', async () => {
+      const callStub = vi.spyOn(HttpClient.prototype, 'get').mockResolvedValue([]);
+      const { client, headers } = clientAndHeadersWithToken({});
+
+      await client.getProductPrices({ productId: 'prod_premium' });
+
+      expect(callStub).toHaveBeenCalledWith('/products/prod_premium/prices?', headers);
+    });
+
+    it('When a country and a promo code are given, then the prices are fetched with its taxes and discount', async () => {
+      const callStub = vi.spyOn(HttpClient.prototype, 'get').mockResolvedValue([]);
+      const { client, headers } = clientAndHeadersWithToken({});
+
+      await client.getProductPrices({
+        productId: 'prod_premium',
+        currency: 'eur',
+        country: 'ES',
+        promoCodeName: 'SUMMER20',
+      });
+
+      expect(callStub).toHaveBeenCalledWith(
+        '/products/prod_premium/prices?currency=eur&country=ES&promoCodeName=SUMMER20',
         headers,
       );
     });
