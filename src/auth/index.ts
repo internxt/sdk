@@ -422,13 +422,15 @@ export class Auth {
    * Store TwoFactorAuthentication details
    * @param backupKey
    * @param code
+   * @param pass the user's password, hashed and encrypted, as in disableTwoFactorAuth
    */
-  public storeTwoFactorAuthKey(backupKey: string, code: string, token?: Token): Promise<void> {
+  public storeTwoFactorAuthKey(backupKey: string, code: string, pass: string, token?: Token): Promise<void> {
     return this.client.put(
       '/auth/tfa',
       {
         key: backupKey,
         code: code,
+        pass: pass,
       },
       this.headersWithToken(token ?? <string>this.apiSecurity?.token),
     );

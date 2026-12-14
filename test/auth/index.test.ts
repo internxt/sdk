@@ -737,10 +737,11 @@ describe('# auth service tests', () => {
       const callStub = vi.spyOn(HttpClient.prototype, 'put').mockResolvedValue({});
       const { client, headers } = clientAndHeadersWithToken();
       const backupKey = 'key',
-        code = 'code';
+        code = 'code',
+        pass = 'pass';
 
       // Act
-      const body = await client.storeTwoFactorAuthKey(backupKey, code);
+      const body = await client.storeTwoFactorAuthKey(backupKey, code, pass);
 
       // Assert
       expect(callStub).toHaveBeenCalledWith(
@@ -748,6 +749,7 @@ describe('# auth service tests', () => {
         {
           key: backupKey,
           code: code,
+          pass: pass,
         },
         headers,
       );
