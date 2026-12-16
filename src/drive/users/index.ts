@@ -175,15 +175,6 @@ export class Users {
   }
 
   /**
-   * @deprecated Use `updateUserProfile` instead.
-   * Updates a user profile
-   * @param payload
-   */
-  public updateProfile(payload: UpdateProfilePayload) {
-    return this.client.patch<void>('/user/profile', payload, this.headers());
-  }
-
-  /**
    * Updates a user profile
    * @param payload
    */
@@ -192,21 +183,6 @@ export class Users {
       '/users/profile',
       payload,
       this.headersWithToken(token ?? <string>this.apiSecurity?.token),
-    );
-  }
-
-  /**
-   * @deprecated Use `updateUserAvatar` instead.
-   * Updates a user avatar
-   * @param payload
-   */
-  public updateAvatar(payload: { avatar: Blob }) {
-    return this.client.putForm<{ avatar: string }>(
-      '/user/avatar',
-      {
-        avatar: payload.avatar,
-      },
-      this.headers(),
     );
   }
 
@@ -222,14 +198,6 @@ export class Users {
       },
       this.headersWithToken(token ?? this.apiSecurity?.token),
     );
-  }
-
-  /**
-   * @deprecated Use `deleteUserAvatar` instead.
-   * Delete current user avatar
-   */
-  public deleteAvatar() {
-    return this.client.delete<void>('/user/avatar', this.headers());
   }
 
   /**

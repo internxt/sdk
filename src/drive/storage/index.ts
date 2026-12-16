@@ -30,7 +30,6 @@ import {
   FetchPaginatedFilesContent,
   FetchPaginatedFolderContentResponse,
   FetchPaginatedFoldersContent,
-  FileEntry,
   FileEntryByUuid,
   FileMeta,
   FileVersion,
@@ -46,11 +45,7 @@ import {
   FolderTreeResponse,
   FileLimitsResponse,
   GetFavoritesPayload,
-  MoveFilePayload,
-  MoveFileResponse,
   MoveFileUuidPayload,
-  MoveFolderPayload,
-  MoveFolderResponse,
   MoveFolderUuidPayload,
   ReplaceFile,
   RestoreFileVersionResponse,
@@ -58,7 +53,6 @@ import {
   Thumbnail,
   UpdateFilePayload,
   UpdateFolderMetadataPayload,
-  UsageResponse,
   UsageResponseV2,
 } from './types';
 
@@ -111,22 +105,6 @@ export class Storage {
     );
 
     return [promise, requestCanceler];
-  }
-
-  /**
-   * Moves a specific folder to a new location
-   * @param payload
-   * @deprecated Use `moveFolderByUuid` instead.
-   */
-  public async moveFolder(payload: MoveFolderPayload): Promise<MoveFolderResponse> {
-    return this.client.post(
-      '/storage/move/folder',
-      {
-        folderId: payload.folderId,
-        destination: payload.destinationFolderId,
-      },
-      this.headers(),
-    );
   }
 
   /**
@@ -457,15 +435,6 @@ export class Storage {
   }
 
   /**
-   * Removes a specific folder from the centralized persistence
-   * @param folderId
-   * @deprecated Use `deleteFolderByUuid` instead.
-   */
-  public deleteFolder(folderId: number): Promise<unknown> {
-    return this.client.delete(`/storage/folder/${folderId}`, this.headers());
-  }
-
-  /**
    * Deletes a folder from the storage system using its unique identifier (UUID).
    *
    * @param folderId - The UUID of the folder to be deleted.
@@ -487,30 +456,6 @@ export class Storage {
       .then((response) => {
         return response.size;
       });
-  }
-
-  /**
-   * Creates a new file entry
-   * @param fileEntry
-   * @deprecated Use `createFileEntryByUuid` instead.
-   */
-  public createFileEntry(fileEntry: FileEntry, resourcesToken?: Token): Promise<DriveFileData> {
-    return this.client.post(
-      '/storage/file',
-      {
-        file: {
-          fileId: fileEntry.id,
-          type: fileEntry.type,
-          bucket: fileEntry.bucket,
-          size: fileEntry.size,
-          folder_id: fileEntry.folder_id,
-          name: fileEntry.name,
-          plain_name: fileEntry.plain_name,
-          encrypt_version: fileEntry.encrypt_version,
-        },
-      },
-      addResourcesTokenToHeaders(this.headers(), resourcesToken),
-    );
   }
 
   /**
@@ -607,38 +552,11 @@ export class Storage {
   }
 
   /**
-   * Updates the persisted path of a file entry
-   * @param payload
-   * @deprecated Use `moveFileByUuid` instead.
-   */
-  public moveFile(payload: MoveFilePayload): Promise<MoveFileResponse> {
-    return this.client.post(
-      '/storage/move/file',
-      {
-        fileId: payload.fileId,
-        destination: payload.destination,
-        relativePath: payload.destinationPath,
-        bucketId: payload.bucketId,
-      },
-      this.headers(),
-    );
-  }
-
-  /**
    * Moves a specific file to a new location
    * @param payload
    */
   public async moveFileByUuid(uuid: string, payload: MoveFileUuidPayload): Promise<FileMeta> {
     return this.client.patch(`/files/${uuid}`, payload, this.headers());
-  }
-
-  /**
-   * Returns a list of the n most recent files
-   * @param limit
-   * @deprecated use `getRecentFilesV2` call instead.
-   */
-  public getRecentFiles(limit: number): Promise<DriveFileData[]> {
-    return this.client.get(`/storage/recents?limit=${limit}`, this.headers());
   }
 
   /**
@@ -691,25 +609,9 @@ export class Storage {
 
   /**
    * Returns the current space usage of the user
-   * @deprecated use `spaceUsageV2` call instead.
-   */
-  public spaceUsage(): Promise<UsageResponse> {
-    return this.client.get('/usage', this.headers());
-  }
-
-  /**
-   * Returns the current space usage of the user
    */
   public spaceUsageV2(): Promise<UsageResponseV2> {
     return this.client.get('/users/usage', this.headers());
-  }
-
-  /**
-   * Returns the current space limit for the user
-   * @deprecated use `spaceLimitV2` call instead.
-   */
-  public spaceLimit(): Promise<FetchLimitResponse> {
-    return this.client.get('/limit', this.headers());
   }
 
   /**

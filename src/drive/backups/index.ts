@@ -20,14 +20,6 @@ export class Backups {
   }
 
   /**
-   * @deprecated Use `getBackupDevices` instead.
-   * This method uses the old drive backend, while `getBackupDevices` uses the new drive backend.
-   */
-  public getAllDevices(): Promise<Device[]> {
-    return this.client.get('/backup/device', this.headers());
-  }
-
-  /**
    * Retrieves the list of backup devices associated with the user's account.
    *
    * @returns {Promise<Device[]>} A promise that resolves to an array of Devices.
@@ -67,14 +59,6 @@ export class Backups {
    */
   public deleteBackup(backupId: number): Promise<void> {
     return this.client.delete(`/backup/${backupId}`, this.headers());
-  }
-
-  /**
-   * @deprecated Use `deleteBackupDevice` instead.
-   * This method uses the old drive backend, while `deleteBackupDevice` uses the new drive backend.
-   */
-  public deleteDevice(deviceId: number): Promise<void> {
-    return this.client.delete(`/backup/device/${deviceId}`, this.headers());
   }
 
   /**

@@ -757,38 +757,6 @@ describe('# auth service tests', () => {
     });
   });
 
-  describe('-> send email to deactivate account', () => {
-    it('Should call with right params & return values', async () => {
-      // Arrange
-      const callStub = vi.spyOn(HttpClient.prototype, 'get').mockResolvedValue({});
-      const { client, headers } = clientAndHeaders();
-      const email = 'my@email';
-
-      // Act
-      const body = await client.sendDeactivationEmail(email);
-
-      // Assert
-      expect(callStub).toHaveBeenCalledWith(`/deactivate/${email}`, headers);
-      expect(body).toEqual({});
-    });
-  });
-
-  describe('-> confirm account deactivation', () => {
-    it('Should call with right params & return values', async () => {
-      // Arrange
-      const callStub = vi.spyOn(HttpClient.prototype, 'get').mockResolvedValue({});
-      const { client, headers } = clientAndHeaders();
-      const token = 'token';
-
-      // Act
-      const body = await client.confirmDeactivation(token);
-
-      // Assert
-      expect(callStub).toHaveBeenCalledWith(`/confirmDeactivation/${token}`, headers);
-      expect(body).toEqual({});
-    });
-  });
-
   describe('Account setup after payment', () => {
     const captchaToken = 'captcha-token';
 

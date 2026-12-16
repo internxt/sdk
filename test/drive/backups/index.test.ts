@@ -9,25 +9,6 @@ describe('backups service', () => {
     vi.restoreAllMocks();
   });
 
-  describe('get all devices', () => {
-    it('should call with right params & return data', async () => {
-      // Arrange
-      const { client, headers } = clientAndHeadersWithToken();
-      const callStub = vi.spyOn(HttpClient.prototype, 'get').mockResolvedValue({
-        devices: 'some',
-      });
-
-      // Act
-      const body = await client.getAllDevices();
-
-      // Assert
-      expect(callStub).toHaveBeenCalledWith('/backup/device', headers);
-      expect(body).toEqual({
-        devices: 'some',
-      });
-    });
-  });
-
   describe('get all backups', () => {
     it('should call with right params & return data', async () => {
       // Arrange
@@ -62,26 +43,6 @@ describe('backups service', () => {
 
       // Assert
       expect(callStub).toHaveBeenCalledWith(`/backup/${backupId}`, headers);
-      expect(body).toEqual({
-        done: true,
-      });
-    });
-  });
-
-  describe('delete device', () => {
-    it('should call with right params & return data', async () => {
-      // Arrange
-      const { client, headers } = clientAndHeadersWithToken();
-      const callStub = vi.spyOn(HttpClient.prototype, 'delete').mockResolvedValue({
-        done: true,
-      });
-      const deviceId = 1;
-
-      // Act
-      const body = await client.deleteDevice(deviceId);
-
-      // Assert
-      expect(callStub).toHaveBeenCalledWith(`/backup/device/${deviceId}`, headers);
       expect(body).toEqual({
         done: true,
       });
