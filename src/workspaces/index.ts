@@ -84,10 +84,6 @@ export class Workspaces {
     return this.client.get<WorkspacesResponse>('workspaces/', this.headers());
   }
 
-  public getPendingWorkspaces(): Promise<WorkspacesResponse> {
-    return this.client.get<WorkspacesResponse>('workspaces/pending-setup', this.headers());
-  }
-
   public getPendingInvites(): Promise<PendingInvitesResponse> {
     const limitQuery = '?limit=25';
     const offsetQuery = '&offset=0';
@@ -97,22 +93,6 @@ export class Workspaces {
 
   public validateWorkspaceInvite(inviteId: string): Promise<string> {
     return this.client.get<string>(`workspaces/invitations/${inviteId}validate`, this.headers());
-  }
-
-  /**
-   * Uploads an avatar for a specific workspace.
-   * @param workspaceId The UUID of the workspace to upload the avatar for.
-   * @param avatar The avatar to upload.
-   * @returns The response from the server.
-   */
-  public uploadWorkspaceAvatar(workspaceId: string, avatar: Blob) {
-    return this.client.postForm<void>(
-      `workspaces/${workspaceId}/avatar`,
-      {
-        file: avatar,
-      },
-      this.headers(),
-    );
   }
 
   public deleteWorkspaceAvatar(workspaceId: string): Promise<void> {
@@ -474,26 +454,6 @@ export class Workspaces {
   /**
    * Returns shared files in teams.
    * @param orderBy
-   * @deprecated use `getWorkspaceTeamSharedFilesV2` call instead.
-   */
-  public getWorkspaceTeamSharedFiles(
-    workspaceId: string,
-    teamId: string,
-    orderBy?: OrderByOptions,
-  ): [Promise<ListAllSharedFoldersResponse>, RequestCanceler] {
-    const orderByQueryParam = orderBy ? `?orderBy=${orderBy}` : '';
-
-    const { promise, requestCanceler } = this.client.getCancellable<ListAllSharedFoldersResponse>(
-      `workspaces/${workspaceId}/teams/${teamId}/shared/files${orderByQueryParam}`,
-      this.headers(),
-    );
-
-    return [promise, requestCanceler];
-  }
-
-  /**
-   * Returns shared files in teams.
-   * @param orderBy
    */
   public getWorkspaceTeamSharedFilesV2(
     workspaceId: string,
@@ -503,26 +463,6 @@ export class Workspaces {
 
     const { promise, requestCanceler } = this.client.getCancellable<ListAllSharedFoldersResponse>(
       `workspaces/${workspaceId}/shared/files${orderByQueryParam}`,
-      this.headers(),
-    );
-
-    return [promise, requestCanceler];
-  }
-
-  /**
-   * Returns shared folders in teams.
-   * @param orderBy
-   * @deprecated use `getWorkspaceTeamSharedFoldersV2` call instead.
-   */
-  public getWorkspaceTeamSharedFolders(
-    workspaceId: string,
-    teamId: string,
-    orderBy?: OrderByOptions,
-  ): [Promise<ListAllSharedFoldersResponse>, RequestCanceler] {
-    const orderByQueryParam = orderBy ? `?orderBy=${orderBy}` : '';
-
-    const { promise, requestCanceler } = this.client.getCancellable<ListAllSharedFoldersResponse>(
-      `workspaces/${workspaceId}/teams/${teamId}/shared/folders${orderByQueryParam}`,
       this.headers(),
     );
 
@@ -549,33 +489,6 @@ export class Workspaces {
   /**
    * Returns files inside a shared folders with teams.
    * @param orderBy
-   * @deprecated use `getWorkspaceTeamSharedFolderFilesV2` call instead.
-   */
-  public getWorkspaceTeamSharedFolderFiles(
-    workspaceId: string,
-    teamId: string,
-    sharedFolderUUID: string,
-    page = 0,
-    perPage = 50,
-    token?: string,
-    orderBy?: OrderByOptions,
-  ): [Promise<ListWorkspaceSharedItemsResponse>, RequestCanceler] {
-    const orderByQueryParam = orderBy ? `&orderBy=${orderBy}` : '';
-    let params = `?page=${page}&perPage=${perPage}`;
-    if (token) params = params + `&token=${token}`;
-
-    const { promise, requestCanceler } = this.client.getCancellable<ListWorkspaceSharedItemsResponse>(
-      `workspaces/${workspaceId}/teams/${teamId}/shared/${sharedFolderUUID}/files${params}
-      ${orderByQueryParam}`,
-      this.headers(),
-    );
-
-    return [promise, requestCanceler];
-  }
-
-  /**
-   * Returns files inside a shared folders with teams.
-   * @param orderBy
    */
   public getWorkspaceTeamSharedFolderFilesV2(
     workspaceId: string,
@@ -591,33 +504,6 @@ export class Workspaces {
 
     const { promise, requestCanceler } = this.client.getCancellable<ListWorkspaceSharedItemsResponse>(
       `workspaces/${workspaceId}/shared/${sharedFolderUUID}/files${params}
-      ${orderByQueryParam}`,
-      this.headers(),
-    );
-
-    return [promise, requestCanceler];
-  }
-
-  /**
-   * Returns folders inside a shared folders with teams.
-   * @param orderBy
-   * @deprecated use `getWorkspaceTeamSharedFolderFoldersV2` call instead.
-   */
-  public getWorkspaceTeamSharedFolderFolders(
-    workspaceId: string,
-    teamId: string,
-    sharedFolderUUID: string,
-    page = 0,
-    perPage = 50,
-    token?: string,
-    orderBy?: OrderByOptions,
-  ): [Promise<ListWorkspaceSharedItemsResponse>, RequestCanceler] {
-    const orderByQueryParam = orderBy ? `&orderBy=${orderBy}` : '';
-    let params = `?page=${page}&perPage=${perPage}`;
-    if (token) params = params + `&token=${token}`;
-
-    const { promise, requestCanceler } = this.client.getCancellable<ListWorkspaceSharedItemsResponse>(
-      `workspaces/${workspaceId}/teams/${teamId}/shared/${sharedFolderUUID}/folders${params}
       ${orderByQueryParam}`,
       this.headers(),
     );

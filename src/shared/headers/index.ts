@@ -41,30 +41,6 @@ export function basicHeaders({
   };
 }
 
-export function basicHeadersWithPassword({
-  clientName,
-  clientVersion,
-  password,
-  desktopToken,
-}: {
-  clientName: string;
-  clientVersion: string;
-  password: string;
-  desktopToken?: Token;
-}): InternxtHeaders {
-  const extra: ExtraHeaders = {};
-  if (desktopToken) {
-    extra['x-internxt-desktop-header'] = desktopToken;
-  }
-  return {
-    'content-type': 'application/json; charset=utf-8',
-    'internxt-version': clientVersion,
-    'internxt-client': clientName,
-    'x-share-password': password,
-    ...extra,
-  };
-}
-
 type ExtraHeaders = {
   Authorization?: string;
   'x-internxt-workspace'?: Token;

@@ -1,36 +1,8 @@
-import { FolderChild } from '../storage/types';
 import { ItemType } from './../../workspaces/types';
-
-export interface GenerateShareLinkPayload {
-  itemId: string;
-  type: string;
-  encryptedMnemonic: string;
-  itemToken: string;
-  bucket: string;
-  timesValid: number;
-  encryptedCode: string;
-  plainPassword?: string;
-}
 
 export interface UpdateShareLinkPayload {
   itemId: string;
   plainPassword: string | null;
-}
-
-export interface GetSharedDirectoryPayload {
-  type: string;
-  token: string;
-  folderId: number;
-  parentId: number;
-  page: number;
-  perPage: number;
-  code?: string;
-  password?: string;
-}
-
-export interface GetShareLinkFolderSizePayload {
-  itemId: string;
-  folderId: string;
 }
 export interface ShareLink {
   id: string;
@@ -103,10 +75,6 @@ export type ListShareLinksItem = Pick<
 export type ListShareLinksResponse = {
   items: ListShareLinksItem[];
   pagination: { page: number; perPage: number; countAll: number; orderBy?: string };
-};
-
-export type ListPrivateSharedFoldersResponse = {
-  folders: FolderChild[];
 };
 
 export type SharedFolders = {

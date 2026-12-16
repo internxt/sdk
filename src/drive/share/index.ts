@@ -1,19 +1,10 @@
 import { ApiSecurity, ApiUrl, AppDetails } from '../../shared';
-import {
-  basicHeaders,
-  basicHeadersWithPassword,
-  headersWithToken,
-  headersWithTokenAndPassword,
-} from '../../shared/headers';
+import { headersWithToken, headersWithTokenAndPassword } from '../../shared/headers';
 import { HttpClient } from '../../shared/http/client';
 import {
   AcceptInvitationToSharedFolderPayload,
   CreateSharingPayload,
-  GenerateShareLinkPayload,
-  GetShareLinkFolderSizePayload,
-  GetSharedDirectoryPayload,
   ListAllSharedFoldersResponse,
-  ListPrivateSharedFoldersResponse,
   ListShareLinksResponse,
   ListSharedItemsResponse,
   PublicSharedItemInfo,
@@ -23,7 +14,6 @@ import {
   ShareFolderWithUserPayload,
   ShareLink,
   SharedFolderSize,
-  SharedFolderUser,
   SharedFoldersInvitationsAsInvitedUserResponse,
   SharingInfo,
   SharingInvite,
@@ -32,7 +22,6 @@ import {
   UpdateUserRolePayload,
   UpdateUserRoleResponse,
 } from './types';
-import { ItemType } from '../../workspaces';
 
 export * as ShareTypes from './types';
 
@@ -65,34 +54,6 @@ export class Share {
   }
 
   /**
-   * Creates a new link to share a file or folder
-   * @param payload
-   */
-  public createShareLink(payload: GenerateShareLinkPayload): Promise<{
-    created: boolean;
-    token: string;
-    code: string;
-  }> {
-    const types = ['file', 'folder'];
-    if (!types.includes(payload.type)) {
-      throw new Error('Invalid type');
-    }
-
-    return this.client.post(
-      `/storage/share/${payload.type}/${payload.itemId}`,
-      {
-        timesValid: payload.timesValid,
-        encryptedMnemonic: payload.encryptedMnemonic,
-        itemToken: payload.itemToken,
-        bucket: payload.bucket,
-        encryptedCode: payload.encryptedCode,
-        plainPassword: payload.plainPassword,
-      },
-      this.headers(),
-    );
-  }
-
-  /**
    * Update share link
    * @param payload
    */
@@ -114,96 +75,8 @@ export class Share {
     return this.client.delete(`/storage/share/${shareId}`, this.headers());
   }
 
-  /**
-   * Increment share view by token
-   * @param token
-   */
-  public incrementShareViewByToken(token: string): Promise<{ incremented: boolean; token: string }> {
-    return this.client.put(`/storage/share/${token}/view`, {}, this.headers());
-  }
-
-  /**
-   * Fetches data of a shared file
-   * @param token
-   */
-  public getShareLink(token: string, password?: string): Promise<ShareLink> {
-    const headers = password ? this.basicHeadersWithPassword(password) : this.basicHeaders();
-    return this.client.get(`/storage/share/${token}`, headers);
-  }
-
-  /**
-   * Fetches paginated folders or files of a specific share link
-   * @param payload
-   */
-  public getShareLinkDirectory(payload: GetSharedDirectoryPayload): Promise<any> {
-    const types = ['file', 'folder'];
-    if (!types.includes(payload.type)) {
-      throw new Error('Invalid type');
-    }
-    let headers = this.basicHeaders();
-    if (payload.password) {
-      headers = this.basicHeadersWithPassword(payload.password);
-    }
-    return this.client.get(
-      `/storage/share/down/${payload.type}s?token=${payload.token}&folderId=${payload.folderId}&parentId=${
-        payload.parentId
-      }&page=${payload.page}&perPage=${payload.perPage}${payload.code ? '&code=' + payload.code : ''}`,
-      headers,
-    );
-  }
-
   public getShareDomains(): Promise<ShareDomainsResponse> {
     return this.client.get('/storage/share/domains', this.headers());
-  }
-
-  /**
-   * Get size of folder in share links
-   * @param payload
-   */
-  public getShareLinkFolderSize(payload: GetShareLinkFolderSizePayload): Promise<any> {
-    return this.client.get(`/storage/share/${payload.itemId}/folder/${payload.folderId}/size`, this.basicHeaders());
-  }
-
-  /**
-   * Fetches all folders shared by a user.
-   *
-   * @param {number} page - The page number for pagination.
-   * @param {number} perPage - The number of items per page for pagination.
-   * @param {string} [orderBy] - The optional order criteria (e.g., 'views:ASC', 'createdAt:DESC').
-   * @returns {Promise<ListPrivateSharedFoldersResponse>} A promise containing the list of shared folders.
-   */
-  public getSentSharedFolders(
-    page = 0,
-    perPage = 50,
-    orderBy?: 'views:ASC' | 'views:DESC' | 'createdAt:ASC' | 'createdAt:DESC',
-  ): Promise<ListPrivateSharedFoldersResponse> {
-    const orderByQueryParam = orderBy ? `&orderBy=${orderBy}` : '';
-
-    return this.client.get(
-      `sharings/shared-by-me/folders?page=${page}&perPage=${perPage}${orderByQueryParam}`,
-      this.headers(),
-    );
-  }
-
-  /**
-   * Fetches folders shared with a user.
-   *
-   * @param {number} page - The page number for pagination.
-   * @param {number} perPage - The number of items per page for pagination.
-   * @param {string} [orderBy] - The optional order criteria (e.g., 'views:ASC', 'createdAt:DESC').
-   * @returns {Promise<ListPrivateSharedFoldersResponse>} A promise containing the list of shared folders.
-   */
-  public getReceivedSharedFolders(
-    page = 0,
-    perPage = 50,
-    orderBy?: 'views:ASC' | 'views:DESC' | 'createdAt:ASC' | 'createdAt:DESC',
-  ): Promise<ListPrivateSharedFoldersResponse> {
-    const orderByQueryParam = orderBy ? `&orderBy=${orderBy}` : '';
-
-    return this.client.get(
-      `sharings/shared-with-me/folders?page=${page}&perPage=${perPage}${orderByQueryParam}`,
-      this.headers(),
-    );
   }
 
   /**
@@ -240,29 +113,6 @@ export class Share {
     const orderByQueryParam = orderBy ? `&orderBy=${orderBy}` : '';
 
     return this.client.get(`sharings/files?page=${page}&perPage=${perPage}${orderByQueryParam}`, this.headers());
-  }
-
-  /**
-   * Get all users with access to a shared folder.
-   *
-   * @param {string} folderUUID - The UUID of the folder.
-   * @param {number} page - The page number for pagination.
-   * @param {number} perPage - The number of items per page for pagination.
-   * @param {string} [orderBy] - The optional order criteria (e.g., 'views:ASC', 'createdAt:DESC').
-   * @returns {Promise<{ users: SharedFolderUser[] }>} A promise containing the list of users with access to the folder.
-   */
-  public getSharedFolderUsers(
-    folderUUID: string,
-    page = 0,
-    perPage = 50,
-    orderBy?: 'views:ASC' | 'views:DESC' | 'createdAt:ASC' | 'createdAt:DESC',
-  ): Promise<{ users: SharedFolderUser[] }> {
-    const orderByQueryParam = orderBy ? `&orderBy=${orderBy}` : '';
-
-    return this.client.get(
-      `sharings/shared-with/${folderUUID}?page=${page}&perPage=${perPage}${orderByQueryParam}`,
-      this.headers(),
-    );
   }
 
   /**
@@ -362,18 +212,6 @@ export class Share {
    */
   public removeUserRole({ itemType, itemId, userId }: RemoveUserRolePayload): Promise<UpdateUserRoleResponse> {
     return this.client.delete(`sharings/${itemType}/${itemId}/users/${userId}`, this.headers());
-  }
-
-  /**
-   * Get private folder data.
-   *
-   * @param {string} itemId - The itemId of the folder.
-   * @param {string} itemType - The itemType of the folder (file | folder).
-   * @returns {Promise<{ data: SharingInvite[] }>} A promise containing the private folder data.
-   */
-
-  public getSharedFolderInvitations({ itemId, itemType }: { itemId: string; itemType: ItemType }): Promise<any[]> {
-    return this.client.get(`sharings/${itemType}/${itemId}/invites`, this.headers());
   }
 
   /**
@@ -481,21 +319,6 @@ export class Share {
    */
   public getPublicSharedItemInfo(sharingId: string): Promise<PublicSharedItemInfo> {
     return this.client.get(`sharings/public/${sharingId}/item`, this.headers());
-  }
-
-  /**
-   * Request access to shared folder.
-   */
-
-  public requestUserToSharedFolder(createInviteDto: ShareFolderWithUserPayload): Promise<void> {
-    return this.client.post(
-      'sharings/invites/send',
-      {
-        ...createInviteDto,
-        type: 'SELF',
-      },
-      this.headers(),
-    );
   }
 
   /**
@@ -638,32 +461,6 @@ export class Share {
       workspaceToken: this.apiSecurity.workspaceToken,
       desktopToken: this.appDetails.desktopHeader,
       customHeaders: this.appDetails.customHeaders,
-    });
-  }
-
-  /**
-   * Returns the needed headers for the module requests
-   * @private
-   */
-  private basicHeaders() {
-    return basicHeaders({
-      clientName: this.appDetails.clientName,
-      clientVersion: this.appDetails.clientVersion,
-      desktopToken: this.appDetails.desktopHeader,
-      customHeaders: this.appDetails.customHeaders,
-    });
-  }
-
-  /**
-   * Used to send the password in shares
-   * @private
-   */
-  private basicHeadersWithPassword(password: string) {
-    return basicHeadersWithPassword({
-      clientName: this.appDetails.clientName,
-      clientVersion: this.appDetails.clientVersion,
-      desktopToken: this.appDetails.desktopHeader,
-      password,
     });
   }
 

@@ -1,140 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  GenerateShareLinkPayload,
-  GetSharedDirectoryPayload,
-  SharedFiles,
-  SharingInfo,
-  SharingMeta,
-} from '../../../src/drive/share/types';
+import { SharedFiles, SharingInfo, SharingMeta } from '../../../src/drive/share/types';
 import { Share } from '../../../src/drive';
-import { basicHeaders, headersWithToken } from '../../../src/shared/headers';
+import { headersWithToken } from '../../../src/shared/headers';
 import { ApiSecurity, AppDetails } from '../../../src/shared';
 import { HttpClient } from '../../../src/shared/http/client';
-import { fail } from 'assert';
 
 describe('# share service tests', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
-  });
-
-  describe('generate share link', () => {
-    it('Should be called with fail argments & throws Error', async () => {
-      // Arrange
-      const callStub = vi.spyOn(HttpClient.prototype, 'post').mockResolvedValue({
-        token: 'token',
-      });
-      const { client } = clientAndHeadersWithToken();
-      const payload: GenerateShareLinkPayload = {
-        itemId: '1',
-        type: 'files',
-        timesValid: 0,
-        encryptedMnemonic: '',
-        encryptedCode: '',
-        itemToken: '',
-        bucket: '',
-      };
-
-      // Assert
-      try {
-        await client.createShareLink(payload);
-        fail('Expected function to throw an error, but it did not.');
-      } catch (error) {
-        expect(error).toBeInstanceOf(Error);
-        expect((error as Error).message).toBe('Invalid type');
-      }
-    });
-
-    it('Should be called with right arguments & return content of file', async () => {
-      // Arrange
-      const callStub = vi.spyOn(HttpClient.prototype, 'post').mockResolvedValue({
-        token: 'token',
-      });
-      const { client, headers } = clientAndHeadersWithToken();
-      const payload: GenerateShareLinkPayload = {
-        itemId: '1',
-        type: 'file',
-        timesValid: 0,
-        itemToken: '',
-        bucket: '',
-        encryptedCode: '',
-        encryptedMnemonic: '',
-      };
-
-      // Act
-      const body = await client.createShareLink(payload);
-
-      // Assert
-      expect(callStub).toHaveBeenCalledWith(
-        '/storage/share/file/1',
-        {
-          timesValid: payload.timesValid,
-          encryptedMnemonic: payload.encryptedMnemonic,
-          itemToken: payload.itemToken,
-          bucket: payload.bucket,
-          encryptedCode: payload.encryptedCode,
-        },
-        headers,
-      );
-      expect(body).toEqual({
-        token: 'token',
-      });
-    });
-
-    it('Should be called with right arguments & return content of folders', async () => {
-      // Arrange
-      const callStub = vi.spyOn(HttpClient.prototype, 'post').mockResolvedValue({
-        token: 'token',
-      });
-      const { client, headers } = clientAndHeadersWithToken();
-      const payload: GenerateShareLinkPayload = {
-        timesValid: 0,
-        itemToken: '',
-        bucket: '',
-        encryptedMnemonic: 'lola',
-        itemId: '1',
-        type: 'folder',
-        encryptedCode: '',
-      };
-
-      // Act
-      const body = await client.createShareLink(payload);
-
-      // Assert
-      expect(callStub).toHaveBeenCalledWith(
-        '/storage/share/folder/1',
-        {
-          timesValid: payload.timesValid,
-          encryptedMnemonic: payload.encryptedMnemonic,
-          itemToken: payload.itemToken,
-          bucket: payload.bucket,
-          encryptedCode: payload.encryptedCode,
-        },
-        headers,
-      );
-      expect(body).toEqual({
-        token: 'token',
-      });
-    });
-  });
-
-  describe('get share token info', () => {
-    it('Should be called with right arguments & return content', async () => {
-      // Arrange
-      const callStub = vi.spyOn(HttpClient.prototype, 'get').mockResolvedValue({
-        info: 'some',
-      });
-      const { client, headers } = clientAndBasicHeaders();
-      const token = 'ma-token';
-
-      // Act
-      const body = await client.getShareLink(token);
-
-      // Assert
-      expect(callStub).toHaveBeenCalledWith('/storage/share/ma-token', headers);
-      expect(body).toEqual({
-        info: 'some',
-      });
-    });
   });
 
   describe('delete share by id', () => {
@@ -314,87 +187,6 @@ describe('# share service tests', () => {
     });
   });
 
-  describe('get shared folder info', () => {
-    it('Should be called with right arguments & return content', async () => {
-      // Arrange
-      const callStub = vi.spyOn(HttpClient.prototype, 'get').mockResolvedValue({
-        info: 'some',
-      });
-      const { client, headers } = clientAndBasicHeaders();
-      const token = 'ma-token';
-
-      // Act
-      const body = await client.getShareLink(token);
-
-      // Assert
-      expect(callStub).toHaveBeenCalledWith('/storage/share/ma-token', headers);
-      expect(body).toEqual({
-        info: 'some',
-      });
-    });
-  });
-
-  describe('get shared-directory folders', () => {
-    it('Should be called with right arguments & return content', async () => {
-      // Arrange
-      const callStub = vi.spyOn(HttpClient.prototype, 'get').mockResolvedValue({
-        info: 'some',
-      });
-      const { client, headers } = clientAndBasicHeaders();
-      const payload: GetSharedDirectoryPayload = {
-        token: 'tokk',
-        folderId: 1,
-        parentId: 1,
-        page: 1,
-        perPage: 10,
-        type: 'folder',
-      };
-
-      // Act
-      const body = await client.getShareLinkDirectory(payload);
-
-      // Assert
-      expect(callStub).toHaveBeenCalledWith(
-        `/storage/share/down/folders?token=${payload.token}&folderId=${payload.folderId}&parentId=${payload.parentId}&page=${payload.page}&perPage=${payload.perPage}`,
-        headers,
-      );
-      expect(body).toEqual({
-        info: 'some',
-      });
-    });
-  });
-
-  describe('get shared-directory files', () => {
-    it('Should be called with right arguments & return content', async () => {
-      // Arrange
-      const callStub = vi.spyOn(HttpClient.prototype, 'get').mockResolvedValue({
-        info: 'some',
-      });
-      const { client, headers } = clientAndBasicHeaders();
-      const payload: GetSharedDirectoryPayload = {
-        token: 'tokk',
-        type: 'file',
-        folderId: 1,
-        parentId: 1,
-        page: 0,
-        perPage: 10,
-        code: 'code',
-      };
-
-      // Act
-      const body = await client.getShareLinkDirectory(payload);
-
-      // Assert
-      expect(callStub).toHaveBeenCalledWith(
-        `/storage/share/down/files?token=${payload.token}&folderId=${payload.folderId}&parentId=${payload.parentId}&page=${payload.page}&perPage=${payload.perPage}&code=${payload.code}`,
-        headers,
-      );
-      expect(body).toEqual({
-        info: 'some',
-      });
-    });
-  });
-
   describe('get shared folder size', () => {
     it('Should be called with right arguments & return folder size', async () => {
       // Arrange
@@ -496,26 +288,6 @@ describe('# share service tests', () => {
     };
     const client = Share.client(apiUrl, appDetails, apiSecurity);
     const headers = headersWithToken({ clientName, clientVersion, token });
-    return { client, headers };
-  }
-
-  function clientAndBasicHeaders(
-    apiUrl = '',
-    clientName = 'c-name',
-    clientVersion = '0.1',
-  ): {
-    client: Share;
-    headers: object;
-  } {
-    const appDetails: AppDetails = {
-      clientName: clientName,
-      clientVersion: clientVersion,
-    };
-    const apiSecurity: ApiSecurity = {
-      token: '',
-    };
-    const client = Share.client(apiUrl, appDetails, apiSecurity);
-    const headers = basicHeaders({ clientName, clientVersion });
     return { client, headers };
   }
 });
