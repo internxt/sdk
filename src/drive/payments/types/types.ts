@@ -56,9 +56,9 @@ export enum StripeSessionMode {
 }
 
 export enum StripeMemberTiers {
-  'infinite',
-  'lifetime',
-  'premium',
+  infinite,
+  lifetime,
+  premium,
 }
 
 export enum ProductPriceType {

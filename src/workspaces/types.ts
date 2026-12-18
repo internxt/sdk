@@ -393,9 +393,4 @@ export interface WorkspaceLogResponse {
 }
 
 export type WorkspaceLogOrderBy =
-  | 'createdAt:ASC'
-  | 'createdAt:DESC'
-  | 'platform:ASC'
-  | 'platform:DESC'
-  | 'type:ASC'
-  | 'type:DESC';
+  'createdAt:ASC' | 'createdAt:DESC' | 'platform:ASC' | 'platform:DESC' | 'type:ASC' | 'type:DESC';
