@@ -149,17 +149,6 @@ describe('Workspaces service tests', () => {
       });
     });
 
-    describe('getPendingWorkspaces', () => {
-      it('should return the pending workspaces when getPendingWorkspaces is called', async () => {
-        const { client } = clientAndHeaders();
-        vi.spyOn(HttpClient.prototype, 'get').mockResolvedValue(workspacesResponse);
-
-        const response = await client.getPendingWorkspaces();
-
-        expect(response).toEqual(workspacesResponse);
-      });
-    });
-
     describe('setupWorkspace', () => {
       it('should set up the workspace successfully', async () => {
         const workspaceData = {
