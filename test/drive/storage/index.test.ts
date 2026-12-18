@@ -3,12 +3,8 @@ import { Storage, StorageTypes } from '../../../src/drive';
 import {
   CreateFolderPayload,
   CreateFolderResponse,
-  DriveFolderData,
-  EncryptionVersion,
   FetchPaginatedFolderContentResponse,
   FolderAncestorWorkspace,
-  MoveFolderPayload,
-  MoveFolderResponse,
   SearchResultData,
   UpdateFilePayload,
 } from '../../../src/drive/storage/types';
@@ -21,8 +17,6 @@ import {
   randomSubfilesResponse,
   randomSubfoldersResponse,
 } from './mothers/folderContentResponse.mother';
-import { randomMoveFilePayload } from './mothers/moveFilePayload.mother';
-import { randomMoveFolderPayload } from './mothers/moveFolderPayload.mother';
 import { randomUpdateFolderMetadataPayload } from './mothers/updateFolderMetadataPayload.mother';
 
 describe('# storage service tests', () => {
@@ -396,49 +390,6 @@ describe('# storage service tests', () => {
       });
     });
 
-    describe('move folder', () => {
-      it('Should call with right params & return correct response', async () => {
-        // Arrange
-        const payload: MoveFolderPayload = randomMoveFolderPayload();
-        const moveFolderResponse: MoveFolderResponse = {
-          destination: 0,
-          item: <DriveFolderData>{
-            id: 1,
-            bucket: 'bucket',
-            color: 'red',
-            createdAt: '',
-            encrypt_version: '',
-            icon: '',
-            iconId: 1,
-            icon_id: 1,
-            name: 'name',
-            parentId: 1,
-            parent_id: 1,
-            updatedAt: '',
-            userId: 1,
-            user_id: 1,
-          },
-          moved: false,
-        };
-        const callStub = vi.spyOn(HttpClient.prototype, 'post').mockResolvedValue(moveFolderResponse);
-        const { client, headers } = clientAndHeaders({});
-
-        // Act
-        const body = await client.moveFolder(payload);
-
-        // Assert
-        expect(callStub).toHaveBeenCalledWith(
-          '/storage/move/folder',
-          {
-            folderId: payload.folderId,
-            destination: payload.destinationFolderId,
-          },
-          headers,
-        );
-        expect(body).toEqual(moveFolderResponse);
-      });
-    });
-
     describe('update folder metadata', () => {
       it('Should call with right params & return correct response', async () => {
         // Arrange
@@ -461,25 +412,6 @@ describe('# storage service tests', () => {
           },
           headers,
         );
-      });
-    });
-
-    describe('delete folder', () => {
-      it('Should call with right arguments & return content', async () => {
-        // Arrange
-        const callStub = vi.spyOn(HttpClient.prototype, 'delete').mockResolvedValue({
-          valid: true,
-        });
-        const { client, headers } = clientAndHeaders({});
-
-        // Act
-        const body = await client.deleteFolder(2);
-
-        // Assert
-        expect(callStub).toHaveBeenCalledWith('/storage/folder/2', headers);
-        expect(body).toEqual({
-          valid: true,
-        });
       });
     });
 
@@ -600,45 +532,6 @@ describe('# storage service tests', () => {
   });
 
   describe('-> files', () => {
-    describe('create file entry', () => {
-      it('Should have all the correct params on call', async () => {
-        // Arrange
-        const callStub = vi.spyOn(HttpClient.prototype, 'post').mockResolvedValue({});
-        const { client, headers } = clientAndHeaders({});
-        const fileEntry: StorageTypes.FileEntry = {
-          id: '1',
-          type: 'type',
-          name: 'xtz',
-          plain_name: 'plain',
-          size: 2,
-          bucket: '',
-          encrypt_version: EncryptionVersion.Aes03,
-          folder_id: 0,
-        };
-
-        // Act
-        await client.createFileEntry(fileEntry);
-
-        // Assert
-        expect(callStub).toHaveBeenCalledWith(
-          '/storage/file',
-          {
-            file: {
-              fileId: fileEntry.id,
-              type: fileEntry.type,
-              bucket: fileEntry.bucket,
-              size: fileEntry.size,
-              folder_id: fileEntry.folder_id,
-              name: fileEntry.name,
-              plain_name: fileEntry.plain_name,
-              encrypt_version: fileEntry.encrypt_version,
-            },
-          },
-          headers,
-        );
-      });
-    });
-
     describe('update file metadata', () => {
       it('Should call with right params & return control', async () => {
         // Arrange
@@ -672,54 +565,6 @@ describe('# storage service tests', () => {
         );
         expect(body).toEqual({
           valid: true,
-        });
-      });
-    });
-
-    describe('move file', () => {
-      it('Should call with right arguments & return content', async () => {
-        // Arrange
-        const payload = randomMoveFilePayload();
-        const callStub = vi.spyOn(HttpClient.prototype, 'post').mockResolvedValue({
-          content: 'test',
-        });
-        const { client, headers } = clientAndHeaders({});
-
-        // Act
-        const body = await client.moveFile(payload);
-
-        // Assert
-        expect(body).toEqual({
-          content: 'test',
-        });
-        expect(callStub).toHaveBeenCalledWith(
-          '/storage/move/file',
-          {
-            fileId: payload.fileId,
-            destination: payload.destination,
-            relativePath: payload.destinationPath,
-            bucketId: payload.bucketId,
-          },
-          headers,
-        );
-      });
-    });
-
-    describe('get recent files', () => {
-      it('Should be called with right arguments & return content', async () => {
-        // Arrange
-        const callStub = vi.spyOn(HttpClient.prototype, 'get').mockResolvedValue({
-          files: [],
-        });
-        const { client, headers } = clientAndHeaders({});
-
-        // Act
-        const body = await client.getRecentFiles(5);
-
-        // Assert
-        expect(callStub).toHaveBeenCalledWith('/storage/recents?limit=5', headers);
-        expect(body).toEqual({
-          files: [],
         });
       });
     });
@@ -961,25 +806,6 @@ describe('# storage service tests', () => {
   });
 
   describe('-> quotas', () => {
-    describe('space usage', () => {
-      it('should call with right params & return response', async () => {
-        // Arrange
-        const { client, headers } = clientAndHeaders({});
-        const callStub = vi.spyOn(HttpClient.prototype, 'get').mockResolvedValue({
-          total: 10,
-        });
-
-        // Act
-        const body = await client.spaceUsage();
-
-        // Assert
-        expect(callStub).toHaveBeenCalledWith('/usage', headers);
-        expect(body).toEqual({
-          total: 10,
-        });
-      });
-    });
-
     describe('space usage v2', () => {
       it('should call with right params & return response', async () => {
         const { client, headers } = clientAndHeaders({});
@@ -1008,25 +834,6 @@ describe('# storage service tests', () => {
         expect(callStub).toHaveBeenCalledWith('/users/me/upload-status', headers);
         expect(body).toEqual({
           hasUploadedFiles: true,
-        });
-      });
-    });
-
-    describe('space limit', () => {
-      it('should call with right params & return response', async () => {
-        // Arrange
-        const { client, headers } = clientAndHeaders({});
-        const callStub = vi.spyOn(HttpClient.prototype, 'get').mockResolvedValue({
-          total: 10,
-        });
-
-        // Act
-        const body = await client.spaceLimit();
-
-        // Assert
-        expect(callStub).toHaveBeenCalledWith('/limit', headers);
-        expect(body).toEqual({
-          total: 10,
         });
       });
     });

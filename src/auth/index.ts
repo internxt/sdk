@@ -437,15 +437,6 @@ export class Auth {
   }
 
   /**
-   * @deprecated Use `sendUserDeactivationEmail` instead.
-   * Sends request to send the email to delete the account
-   * @param email
-   */
-  public sendDeactivationEmail(email: string): Promise<void> {
-    return this.client.get(`/deactivate/${email}`, this.basicHeaders());
-  }
-
-  /**
    * Sends request to send the email to delete the account
    */
   public sendUserDeactivationEmail(token?: Token): Promise<void> {
@@ -454,15 +445,6 @@ export class Auth {
       {},
       this.headersWithToken(token ?? <string>this.apiSecurity?.token),
     );
-  }
-
-  /**
-   * @deprecated Use `confirmUserDeactivation` instead.
-   * Confirms the account deactivation
-   * @param token
-   */
-  public confirmDeactivation(token: string): Promise<void> {
-    return this.client.get(`/confirmDeactivation/${token}`, this.basicHeaders());
   }
 
   /**
