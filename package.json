@@ -1,7 +1,7 @@
 {
   "name": "@internxt/sdk",
   "author": "Internxt <hello@internxt.com>",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "An sdk for interacting with Internxt's services",
   "repository": {
     "type": "git",
