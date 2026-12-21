@@ -65,23 +65,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/users/user/{email}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get the user data by email and check if the user has subscription */
-    get: operations['UserController_getUserByEmail'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/users/pre-created-users/setup-email': {
     parameters: {
       query?: never;
@@ -912,6 +895,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
+    /** @deprecated */
     get: operations['FolderController_getFolderTree'];
     put?: never;
     post?: never;
@@ -3093,6 +3077,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/links/network-token': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Get a temporary token to upload and download send files */
+    post: operations['SendController_getNetworkToken'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/links/{linkId}': {
     parameters: {
       query?: never;
@@ -3411,6 +3412,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/clients/compatibility': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get the compatibility status of the requesting client version */
+    get: operations['ClientVersionController_getCompatibility'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3664,6 +3682,8 @@ export interface components {
        * @example 0f8fad5b-d9cb-469f-a165-70867728950e
        */
       invitationId: Record<string, never>;
+      /** @description Token of the invitation email link. When valid, the email is verified */
+      token?: string;
     };
     CompleteAccountSetupDto: {
       /**
@@ -3742,6 +3762,7 @@ export interface components {
       bridgeUser: string;
       bucket: string;
       backupsBucket: string;
+      photosBucket: string;
       avatar: string;
       emailVerified: boolean;
       sharedWorkspace: boolean;
@@ -4431,7 +4452,16 @@ export interface components {
       /** @example File size exceeds the maximum allowed by your plan */
       message: string;
       /** @enum {string} */
-      error: 'FILE_UPLOAD_SIZE_EXCEEDED' | 'FEATURE_NOT_AVAILABLE';
+      errorCode:
+        | 'FILE_UPLOAD_SIZE_EXCEEDED'
+        | 'EMPTY_FILES_NOT_IN_PLAN'
+        | 'FEATURE_NOT_IN_PLAN'
+        | 'PLAN_LIMIT_EXCEEDED';
+      /**
+       * @description Legacy field, only present for FILE_UPLOAD_SIZE_EXCEEDED. Use errorCode instead
+       * @enum {string}
+       */
+      error?: 'FILE_UPLOAD_SIZE_EXCEEDED';
     };
     VersioningLimitsDto: {
       /** @description Whether file versioning is enabled for this tier */
@@ -5357,7 +5387,7 @@ export interface components {
     ItemToTrashDto: {
       /**
        * @deprecated
-       * @description Id of file or folder (deprecated in favor of uuid)
+       * @description Id of folder (deprecated in favor of uuid). Files only accept uuid
        * @example 4
        */
       id?: string;
@@ -5380,7 +5410,7 @@ export interface components {
     DeleteItemDto: {
       /**
        * @deprecated
-       * @description Id of file or folder (deprecated in favor of uuid)
+       * @description Id of folder (deprecated in favor of uuid). Files only accept uuid
        * @example 4
        */
       id: string | null;
@@ -5492,6 +5522,7 @@ export interface components {
       sharedWorkspace: boolean;
       hasReferralsProgram: boolean;
       backupsBucket: string;
+      photosBucket: string;
       avatar: string;
       emailVerified: boolean;
       /** Format: date-time */
@@ -5595,6 +5626,16 @@ export interface components {
        * @example Super secret password
        */
       plainPassword: string;
+    };
+    SendNetworkTokenResponseDto: {
+      /** @description Basic auth username for the network */
+      user: string;
+      /** @description Temporary basic auth password for the network to upload and download files */
+      token: string;
+      /** @description Bucket the token gives access to */
+      bucketId: string;
+      /** @description Seconds until the token expires */
+      expiresIn: number;
     };
     InitializeWorkspaceDto: {
       /**
@@ -5773,6 +5814,15 @@ export interface components {
       /** @example true */
       value: string;
     };
+    ClientCompatibilityResponseDto: {
+      /** @enum {string} */
+      status: 'up_to_date' | 'update_recommended' | 'deprecated' | 'unsupported';
+      message: string | null;
+      /** @example 2.8.1 */
+      recommendedVersion: string | null;
+      /** Format: date-time */
+      sunsetAt: string | null;
+    };
   };
   responses: never;
   parameters: never;
@@ -5862,33 +5912,6 @@ export interface operations {
     };
     responses: {
       /** @description Creates a user */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing required fields */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  UserController_getUserByEmail: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        email: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Get the user data by email */
       200: {
         headers: {
           [name: string]: unknown;
@@ -6766,7 +6789,7 @@ export interface operations {
         /** @description Offset for pagination */
         offset: number;
         /** @description Field to sort by */
-        sort?: 'updatedAt' | 'size' | 'id' | 'plainName' | 'uuid';
+        sort?: 'updatedAt' | 'size' | 'plainName' | 'uuid';
         /** @description Sort order */
         order?: 'ASC' | 'DESC';
       };
@@ -6830,7 +6853,7 @@ export interface operations {
         /** @description Offset for pagination */
         offset: number;
         /** @description Field to sort by */
-        sort?: 'updatedAt' | 'size' | 'id' | 'plainName' | 'uuid';
+        sort?: 'updatedAt' | 'size' | 'plainName' | 'uuid';
         /** @description Sort order */
         order?: 'ASC' | 'DESC';
       };
@@ -7072,7 +7095,7 @@ export interface operations {
         updatedAt?: string;
         /** @description Cursor token to fetch the next page of results */
         cursor?: string;
-        /** @description Page size, max 1000 */
+        /** @description Page size, max 250. Values up to 1000 are still accepted for backward compatibility but capped to 250; they will be rejected in the future */
         limit?: number;
         /** @description Folder status filter */
         status?: 'EXISTS' | 'TRASHED' | 'DELETED';
@@ -7604,7 +7627,7 @@ export interface operations {
         updatedAt?: string;
         /** @description Cursor token to fetch the next page of results */
         cursor?: string;
-        /** @description Page size, max 1000 */
+        /** @description Page size, max 250. Values up to 1000 are still accepted for backward compatibility but capped to 250; they will be rejected in the future */
         limit?: number;
         /** @description File status filter */
         status?: 'EXISTS' | 'TRASHED' | 'DELETED';
@@ -7710,12 +7733,12 @@ export interface operations {
   };
   SharingController_getPublicSharing: {
     parameters: {
-      query: {
-        code: string;
-      };
+      query?: never;
       header: {
         /** @description URI Encoded password to get access to the sharing */
         'x-share-password': string;
+        /** @description Sharing code */
+        'x-share-code'?: string;
       };
       path: {
         /** @description Id of the sharing */
@@ -8059,13 +8082,17 @@ export interface operations {
       query: {
         /** @description Token that authorizes the access to the shared content */
         token: string;
-        code: string;
         /** @description Number of items per page ( default 50 ) */
         perPage?: number;
         /** @description Number of page to take by ( default 0 ) */
         page?: number;
       };
-      header?: never;
+      header?: {
+        /** @description Sharing code */
+        'x-share-code'?: string;
+        /** @description Access token returned by the sharing meta of protected sharings */
+        'x-share-access-token'?: string;
+      };
       path: {
         /** @description Folder id of the shared folder */
         sharedFolderId: string;
@@ -8088,13 +8115,15 @@ export interface operations {
       query: {
         /** @description Token that authorizes the access to the shared content */
         token: string;
-        code: string;
         /** @description Number of items per page ( default 50 ) */
         perPage?: number;
         /** @description Number of page to take by ( default 0 ) */
         page?: number;
       };
-      header?: never;
+      header?: {
+        /** @description Access token returned by the sharing meta of protected sharings */
+        'x-share-access-token'?: string;
+      };
       path: {
         /** @description Folder id of the shared folder */
         sharedFolderId: string;
@@ -8671,7 +8700,7 @@ export interface operations {
         updatedAt?: string;
         /** @description Cursor token to fetch the next page of results */
         cursor?: string;
-        /** @description Page size, max 1000 */
+        /** @description Page size, max 250. Values up to 1000 are still accepted for backward compatibility but capped to 250; they will be rejected in the future */
         limit?: number;
         /** @description File status filter */
         status?: 'EXISTS' | 'TRASHED' | 'DELETED';
@@ -8756,7 +8785,7 @@ export interface operations {
         updatedAt?: string;
         /** @description Cursor token to fetch the next page of results */
         cursor?: string;
-        /** @description Page size, max 1000 */
+        /** @description Page size, max 250. Values up to 1000 are still accepted for backward compatibility but capped to 250; they will be rejected in the future */
         limit?: number;
         /** @description Folder status filter */
         status?: 'EXISTS' | 'TRASHED' | 'DELETED';
@@ -10121,6 +10150,15 @@ export interface operations {
           'application/json': components['schemas']['DeviceAsFolder'][];
         };
       };
+      /** @description Photos are not included in the user plan */
+      402: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PaymentRequiredResponseDto'];
+        };
+      };
     };
   };
   PhotosController_createPhotoDeviceAsFolder: {
@@ -10144,6 +10182,15 @@ export interface operations {
           'application/json': components['schemas']['DeviceAsFolder'];
         };
       };
+      /** @description Photos are not included in the user plan */
+      402: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PaymentRequiredResponseDto'];
+        };
+      };
     };
   };
   PhotosController_getPhotoDeviceAsFolder: {
@@ -10165,6 +10212,15 @@ export interface operations {
           'application/json': components['schemas']['DeviceAsFolder'];
         };
       };
+      /** @description Photos are not included in the user plan */
+      402: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PaymentRequiredResponseDto'];
+        };
+      };
     };
   };
   PhotosController_deletePhotoDeviceAsFolder: {
@@ -10183,6 +10239,15 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Photos are not included in the user plan */
+      402: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PaymentRequiredResponseDto'];
+        };
       };
     };
   };
@@ -10209,6 +10274,15 @@ export interface operations {
           'application/json': components['schemas']['DeviceAsFolder'];
         };
       };
+      /** @description Photos are not included in the user plan */
+      402: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PaymentRequiredResponseDto'];
+        };
+      };
     };
   };
   PhotosController_getFilesInFolders: {
@@ -10230,6 +10304,15 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['GetFilesInFoldersResponseDto'];
+        };
+      };
+      /** @description Photos are not included in the user plan */
+      402: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PaymentRequiredResponseDto'];
         };
       };
     };
@@ -10665,6 +10748,25 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  SendController_getNetworkToken: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SendNetworkTokenResponseDto'];
+        };
       };
     };
   };
@@ -11131,6 +11233,15 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description Referral is not included in the user plan */
+      402: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PaymentRequiredResponseDto'];
+        };
+      };
     };
   };
   HealthController_live: {
@@ -11164,6 +11275,28 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  ClientVersionController_getCompatibility: {
+    parameters: {
+      query?: never;
+      header: {
+        'internxt-version': string;
+        'internxt-client': string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ClientCompatibilityResponseDto'];
+        };
       };
     };
   };
