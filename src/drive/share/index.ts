@@ -15,12 +15,10 @@ import {
   ListAllSharedFoldersResponse,
   ListPrivateSharedFoldersResponse,
   ListShareLinksResponse,
-  ListPublicSharedItemsResponse,
   ListSharedItemsResponse,
   PublicDownloadLink,
   PublicDownloadLinksPayload,
   PublicSharedItemInfo,
-  PublicSharingMeta,
   RemoveUserRolePayload,
   Role,
   ShareDomainsResponse,
@@ -313,7 +311,7 @@ export class Share {
     code = '',
     orderBy?: 'views:ASC' | 'views:DESC' | 'createdAt:ASC' | 'createdAt:DESC',
     accessToken?: string,
-  ): Promise<ListPublicSharedItemsResponse> {
+  ): Promise<ListSharedItemsResponse> {
     const orderByQueryParam = orderBy ? `&orderBy=${orderBy}` : '';
     const extraHeaders = {
       ...(code && { 'x-share-code': code }),
@@ -442,7 +440,7 @@ export class Share {
   /**
    * Get sharing meta with code
    */
-  public getSharingMeta(sharingId: string, code: string, password?: string): Promise<PublicSharingMeta> {
+  public getSharingMeta(sharingId: string, code: string, password?: string): Promise<SharingMeta> {
     const extraHeaders = {
       'x-share-code': code,
       ...(password && { 'x-share-password': encodeURIComponent(password) }),
