@@ -135,6 +135,20 @@ export type ListSharedItemsResponse = {
   role: string;
 };
 
+export interface PublicDownloadLinksPayload {
+  type: 'file' | 'thumbnail';
+  fileUuids: string[];
+  token?: string;
+}
+
+export interface PublicDownloadLink {
+  fileUuid: string;
+  urls: string[];
+  index: string | null;
+  hmac: string | null;
+  encryptionKey: string | null;
+}
+
 export type ListAllSharedFoldersResponse = {
   credentials: { networkPass: string; networkUser: string };
   files: SharedFiles[];
