@@ -136,16 +136,12 @@ export type ListSharedItemsResponse = {
   role: string;
 };
 
-export type ListPublicSharedItemsResponse = Omit<ListSharedItemsResponse, 'credentials'>;
-
 export enum PublicDownloadType {
   File = 'file',
   Thumbnail = 'thumbnail',
 }
 
-export type PublicDownloadLinksPayload = Omit<components['schemas']['GetPublicDownloadLinksDto'], 'type'> & {
-  type: PublicDownloadType;
-};
+export type PublicDownloadLinksPayload = components['schemas']['GetPublicDownloadLinksDto'];
 
 export type PublicDownloadLink = components['schemas']['PublicDownloadLinkDto'];
 
@@ -346,8 +342,6 @@ export type SharingMeta = {
   itemToken: string;
   accessToken: string | null;
 };
-
-export type PublicSharingMeta = Omit<SharingMeta, 'encryptionKey' | 'itemToken'>;
 
 export type SharingInfo = {
   type: 'public' | 'private';
