@@ -1,4 +1,5 @@
 import { FolderChild } from '../storage/types';
+import { components } from '../../schema';
 import { ItemType } from './../../workspaces/types';
 
 export interface GenerateShareLinkPayload {
@@ -174,19 +175,11 @@ export enum PublicDownloadType {
   Thumbnail = 'thumbnail',
 }
 
-export interface PublicDownloadLinksPayload {
+export type PublicDownloadLinksPayload = Omit<components['schemas']['GetPublicDownloadLinksDto'], 'type'> & {
   type: PublicDownloadType;
-  fileUuids: string[];
-  token?: string;
-}
+};
 
-export interface PublicDownloadLink {
-  fileUuid: string;
-  urls: string[];
-  index: string | null;
-  hmac: string | null;
-  encryptionKey: string | null;
-}
+export type PublicDownloadLink = components['schemas']['PublicDownloadLinkDto'];
 
 export type ListAllSharedFoldersResponse = {
   credentials: { networkPass: string; networkUser: string };
