@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   GenerateShareLinkPayload,
   GetSharedDirectoryPayload,
+  PublicDownloadType,
   SharedFiles,
   SharingInfo,
   SharingMeta,
@@ -479,7 +480,7 @@ describe('# share service tests', () => {
   });
 
   describe('Public download links', () => {
-    const payload = { type: 'file' as const, fileUuids: ['file-uuid'], token: 'folder-token' };
+    const payload = { type: PublicDownloadType.File, fileUuids: ['file-uuid'], token: 'folder-token' };
 
     it('When links of a protected sharing are requested, then the code and access token are sent', async () => {
       const response = {
