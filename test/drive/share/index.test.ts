@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { SharedFiles, SharingInfo, SharingMeta } from '../../../src/drive/share/types';
+import { PublicDownloadType, SharedFiles, SharingInfo, SharingMeta } from '../../../src/drive/share/types';
 import { Share } from '../../../src/drive';
 import { headersWithToken } from '../../../src/shared/headers';
 import { ApiSecurity, AppDetails } from '../../../src/shared';
@@ -271,7 +271,7 @@ describe('# share service tests', () => {
   });
 
   describe('Public download links', () => {
-    const payload = { type: 'file' as const, fileUuids: ['file-uuid'], token: 'folder-token' };
+    const payload = { type: PublicDownloadType.File, fileUuids: ['file-uuid'], token: 'folder-token' };
 
     it('When links of a protected sharing are requested, then the code and access token are sent', async () => {
       const response = {

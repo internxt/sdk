@@ -135,8 +135,15 @@ export type ListSharedItemsResponse = {
   role: string;
 };
 
+export type ListPublicSharedItemsResponse = Omit<ListSharedItemsResponse, 'credentials'>;
+
+export enum PublicDownloadType {
+  File = 'file',
+  Thumbnail = 'thumbnail',
+}
+
 export interface PublicDownloadLinksPayload {
-  type: 'file' | 'thumbnail';
+  type: PublicDownloadType;
   fileUuids: string[];
   token?: string;
 }
@@ -346,6 +353,8 @@ export type SharingMeta = {
   itemToken: string;
   accessToken: string | null;
 };
+
+export type PublicSharingMeta = Omit<SharingMeta, 'encryptionKey' | 'itemToken'>;
 
 export type SharingInfo = {
   type: 'public' | 'private';
