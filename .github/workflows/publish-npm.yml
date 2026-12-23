@@ -28,4 +28,4 @@ jobs:
         run: yarn build
 
       - name: Publish on NPM
-        run: npm publish --scope=@internxt --access public
+        run: npm publish --scope=@internxt --access public --tag v1-legacy
