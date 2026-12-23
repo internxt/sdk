@@ -1433,6 +1433,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/sharings/public/{sharingId}/download-links': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Get temporary urls to download files from a public sharing */
+    post: operations['SharingController_getPublicDownloadLinks'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/sharings/public/items/{sharedFolderId}/files': {
     parameters: {
       query?: never;
@@ -4869,6 +4886,30 @@ export interface components {
       /** @description List of files in the shared folder */
       items: components['schemas']['FileInSharedFolderDto'][];
     };
+    GetPublicDownloadLinksDto: {
+      /**
+       * @description Whether to download the files or their thumbnails
+       * @enum {string}
+       */
+      type: 'file' | 'thumbnail';
+      /** @description Uuids of the files, all of them from the same folder */
+      fileUuids: string[];
+      /** @description Token returned when listing the folder. Required for shared folders */
+      token?: string;
+    };
+    PublicDownloadLinkDto: {
+      fileUuid: string;
+      /** @description Ordered urls of the content. Empty for empty files */
+      urls: string[];
+      index: string | null;
+      /** @description HMAC-SHA512 to check the integrity of the content, if known */
+      hmac: string | null;
+      encryptionKey: string | null;
+    };
+    PublicDownloadLinksResponseDto: {
+      /** @description Unavailable files are left out */
+      links: components['schemas']['PublicDownloadLinkDto'][];
+    };
     CreateSharingDto: {
       /**
        * @description The uuid of the item to share
@@ -8050,6 +8091,37 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['GetFilesInSharedFolderResponseDto'];
+        };
+      };
+    };
+  };
+  SharingController_getPublicDownloadLinks: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Sharing code */
+        'x-share-code': string;
+        /** @description Access token returned by the sharing meta of protected sharings */
+        'x-share-access-token'?: string;
+      };
+      path: {
+        /** @description Id of the sharing */
+        sharingId: unknown;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GetPublicDownloadLinksDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PublicDownloadLinksResponseDto'];
         };
       };
     };
