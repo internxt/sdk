@@ -1,3 +1,4 @@
+import { components } from '../../schema';
 import { ItemType } from './../../workspaces/types';
 
 export interface UpdateShareLinkPayload {
@@ -134,6 +135,15 @@ export type ListSharedItemsResponse = {
   token: string;
   role: string;
 };
+
+export enum PublicDownloadType {
+  File = 'file',
+  Thumbnail = 'thumbnail',
+}
+
+export type PublicDownloadLinksPayload = components['schemas']['GetPublicDownloadLinksDto'];
+
+export type PublicDownloadLink = components['schemas']['PublicDownloadLinkDto'];
 
 export type ListAllSharedFoldersResponse = {
   credentials: { networkPass: string; networkUser: string };
