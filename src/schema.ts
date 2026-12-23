@@ -4470,10 +4470,7 @@ export interface components {
       message: string;
       /** @enum {string} */
       errorCode:
-        | 'FILE_UPLOAD_SIZE_EXCEEDED'
-        | 'EMPTY_FILES_NOT_IN_PLAN'
-        | 'FEATURE_NOT_IN_PLAN'
-        | 'PLAN_LIMIT_EXCEEDED';
+        'FILE_UPLOAD_SIZE_EXCEEDED' | 'EMPTY_FILES_NOT_IN_PLAN' | 'FEATURE_NOT_IN_PLAN' | 'PLAN_LIMIT_EXCEEDED';
       /**
        * @description Legacy field, only present for FILE_UPLOAD_SIZE_EXCEEDED. Use errorCode instead
        * @enum {string}
@@ -4939,6 +4936,8 @@ export interface components {
     PublicDownloadLinksResponseDto: {
       /** @description Unavailable files are left out */
       links: components['schemas']['PublicDownloadLinkDto'][];
+      /** @description Uuids of the files whose link could not be generated. They can be retried, a limited number of times */
+      failed: string[];
     };
     CreateSharingDto: {
       /**
