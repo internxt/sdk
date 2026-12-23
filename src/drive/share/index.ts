@@ -16,8 +16,8 @@ import {
   ListPrivateSharedFoldersResponse,
   ListShareLinksResponse,
   ListSharedItemsResponse,
-  PublicDownloadLink,
   PublicDownloadLinksPayload,
+  PublicDownloadLinksResponse,
   PublicSharedItemInfo,
   RemoveUserRolePayload,
   Role,
@@ -503,6 +503,7 @@ export class Share {
   /**
    * Get temporary urls to download files, or their thumbnails, of a public sharing.
    * Files that are not available are left out. Empty files have no urls.
+   * Files whose link could not be generated are returned in `failed` and can be retried.
    * @param {string} sharingId - id of the public sharing.
    * @param {PublicDownloadLinksPayload} payload - Up to 50 files of the same folder. The token returned
    * when listing that folder is required, unless the sharing is a single file.
@@ -514,7 +515,7 @@ export class Share {
     payload: PublicDownloadLinksPayload,
     code: string,
     accessToken?: string,
-  ): Promise<{ links: PublicDownloadLink[] }> {
+  ): Promise<PublicDownloadLinksResponse> {
     return this.client.post(
       `sharings/public/${sharingId}/download-links`,
       { ...payload },

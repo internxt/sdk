@@ -485,6 +485,7 @@ describe('# share service tests', () => {
     it('When links of a protected sharing are requested, then the code and access token are sent', async () => {
       const response = {
         links: [{ fileUuid: 'file-uuid', urls: ['url'], index: 'index', hmac: 'hmac', encryptionKey: 'key' }],
+        failed: ['failed-uuid'],
       };
       const callStub = vi.spyOn(HttpClient.prototype, 'post').mockResolvedValue(response);
       const { client, headers } = clientAndHeadersWithToken();
@@ -500,7 +501,7 @@ describe('# share service tests', () => {
     });
 
     it('When the sharing has no password, then only the code is sent', async () => {
-      const callStub = vi.spyOn(HttpClient.prototype, 'post').mockResolvedValue({ links: [] });
+      const callStub = vi.spyOn(HttpClient.prototype, 'post').mockResolvedValue({ links: [], failed: [] });
       const { client, headers } = clientAndHeadersWithToken();
 
       await client.getPublicDownloadLinks('sharing-id', payload, 'the-code');

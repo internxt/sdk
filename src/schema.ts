@@ -4909,6 +4909,8 @@ export interface components {
     PublicDownloadLinksResponseDto: {
       /** @description Unavailable files are left out */
       links: components['schemas']['PublicDownloadLinkDto'][];
+      /** @description Uuids of the files whose link could not be generated. They can be retried, a limited number of times */
+      failed: string[];
     };
     CreateSharingDto: {
       /**
