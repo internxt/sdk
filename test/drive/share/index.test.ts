@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   GenerateShareLinkPayload,
   GetSharedDirectoryPayload,
+  PublicDownloadType,
   SharedFiles,
   SharingInfo,
   SharingMeta,
@@ -475,6 +476,39 @@ describe('# share service tests', () => {
         { ...headers, 'x-share-code': 'the-code' },
       );
       expect(callStub.mock.calls[0][1]).not.toHaveProperty('x-share-access-token');
+    });
+  });
+
+  describe('Public download links', () => {
+    const payload = { type: PublicDownloadType.File, fileUuids: ['file-uuid'], token: 'folder-token' };
+
+    it('When links of a protected sharing are requested, then the code and access token are sent', async () => {
+      const response = {
+        links: [{ fileUuid: 'file-uuid', urls: ['url'], index: 'index', hmac: 'hmac', encryptionKey: 'key' }],
+      };
+      const callStub = vi.spyOn(HttpClient.prototype, 'post').mockResolvedValue(response);
+      const { client, headers } = clientAndHeadersWithToken();
+
+      const result = await client.getPublicDownloadLinks('sharing-id', payload, 'the-code', 'access-token');
+
+      expect(callStub).toHaveBeenCalledWith('sharings/public/sharing-id/download-links', payload, {
+        ...headers,
+        'x-share-code': 'the-code',
+        'x-share-access-token': 'access-token',
+      });
+      expect(result).toStrictEqual(response);
+    });
+
+    it('When the sharing has no password, then only the code is sent', async () => {
+      const callStub = vi.spyOn(HttpClient.prototype, 'post').mockResolvedValue({ links: [] });
+      const { client, headers } = clientAndHeadersWithToken();
+
+      await client.getPublicDownloadLinks('sharing-id', payload, 'the-code');
+
+      expect(callStub).toHaveBeenCalledWith('sharings/public/sharing-id/download-links', payload, {
+        ...headers,
+        'x-share-code': 'the-code',
+      });
     });
   });
 

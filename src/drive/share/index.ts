@@ -16,6 +16,8 @@ import {
   ListPrivateSharedFoldersResponse,
   ListShareLinksResponse,
   ListSharedItemsResponse,
+  PublicDownloadLink,
+  PublicDownloadLinksPayload,
   PublicSharedItemInfo,
   RemoveUserRolePayload,
   Role,
@@ -495,6 +497,32 @@ export class Share {
         type: 'SELF',
       },
       this.headers(),
+    );
+  }
+
+  /**
+   * Get temporary urls to download files, or their thumbnails, of a public sharing.
+   * Files that are not available are left out. Empty files have no urls.
+   * @param {string} sharingId - id of the public sharing.
+   * @param {PublicDownloadLinksPayload} payload - Up to 50 files of the same folder. The token returned
+   * when listing that folder is required, unless the sharing is a single file.
+   * @param {string} code - The sharing code.
+   * @param {string} [accessToken] - Access token returned by the sharing meta of protected sharings.
+   */
+  public getPublicDownloadLinks(
+    sharingId: string,
+    payload: PublicDownloadLinksPayload,
+    code: string,
+    accessToken?: string,
+  ): Promise<{ links: PublicDownloadLink[] }> {
+    return this.client.post(
+      `sharings/public/${sharingId}/download-links`,
+      { ...payload },
+      {
+        ...this.headers(),
+        'x-share-code': code,
+        ...(accessToken && { 'x-share-access-token': accessToken }),
+      },
     );
   }
 
