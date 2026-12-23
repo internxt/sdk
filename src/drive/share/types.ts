@@ -177,6 +177,8 @@ export type PublicDownloadLinksPayload = components['schemas']['GetPublicDownloa
 
 export type PublicDownloadLink = components['schemas']['PublicDownloadLinkDto'];
 
+export type PublicDownloadLinksResponse = components['schemas']['PublicDownloadLinksResponseDto'];
+
 export type ListAllSharedFoldersResponse = {
   credentials: { networkPass: string; networkUser: string };
   files: SharedFiles[];
